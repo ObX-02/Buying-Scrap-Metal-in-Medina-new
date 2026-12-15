@@ -1,0 +1,260 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check document for connection verification
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Shared Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          request.auth.token.email_verified == true &&
+          (
+            request.auth.token.email == 'ruqiyaismail70@gmail.com' ||
+            request.auth.token.email == 'saddamh0269806@gmail.com'
+          )
+        )
+      );
+    }
+
+    // Validation Helpers
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'brandName', 'ownerName', 'phone', 'email',
+        'availabilityEn', 'availabilityAr',
+        'locationAddressEn', 'locationAddressAr', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'brandName', 'ownerName', 'phone', 'email',
+        'availabilityEn', 'availabilityAr',
+        'locationAddressEn', 'locationAddressAr',
+        'googleMapsUrl', 'updatedAt'
+      ]) &&
+      data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 100 &&
+      data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80 &&
+      data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+      data.availabilityEn is string && data.availabilityEn.size() >= 3 && data.availabilityEn.size() <= 120 &&
+      data.availabilityAr is string && data.availabilityAr.size() >= 3 && data.availabilityAr.size() <= 120 &&
+      data.locationAddressEn is string && data.locationAddressEn.size() >= 5 && data.locationAddressEn.size() <= 220 &&
+      data.locationAddressAr is string && data.locationAddressAr.size() >= 5 && data.locationAddressAr.size() <= 220 &&
+      (!('googleMapsUrl' in data) || (data.googleMapsUrl is string && data.googleMapsUrl.size() <= 400)) &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidPageSeo(data) {
+      return data.keys().hasAll([
+        'pageId', 'title', 'metaDescription', 'keywords', 'ogTitle', 'ogDescription', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'pageId', 'title', 'metaDescription', 'keywords', 'ogTitle', 'ogDescription', 'updatedAt'
+      ]) &&
+      data.pageId in ['home', 'services', 'gallery', 'estimator', 'coverage', 'articles', 'contact'] &&
+      data.title is string && data.title.size() >= 5 && data.title.size() <= 100 &&
+      data.metaDescription is string && data.metaDescription.size() >= 10 && data.metaDescription.size() <= 260 &&
+      data.keywords is string && data.keywords.size() <= 400 &&
+      data.ogTitle is string && data.ogTitle.size() >= 5 && data.ogTitle.size() <= 100 &&
+      data.ogDescription is string && data.ogDescription.size() >= 10 && data.ogDescription.size() <= 260 &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidCmsPage(data) {
+      return data.keys().hasAll([
+        'slug', 'pageType', 'titleEn', 'contentEn',
+        'seoTitle', 'seoDescription', 'published', 'authorName', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'slug', 'pageType', 'titleEn', 'titleAr', 'excerptEn', 'excerptAr',
+        'contentEn', 'contentAr', 'seoTitle', 'seoDescription', 'seoKeywords',
+        'coverImage', 'published', 'authorName', 'createdAt', 'updatedAt'
+      ]) &&
+      data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9-]+$') &&
+      data.pageType in ['page', 'article'] &&
+      data.titleEn is string && data.titleEn.size() >= 3 && data.titleEn.size() <= 160 &&
+      (!('titleAr' in data) || (data.titleAr is string && data.titleAr.size() <= 160)) &&
+      (!('excerptEn' in data) || (data.excerptEn is string && data.excerptEn.size() <= 360)) &&
+      (!('excerptAr' in data) || (data.excerptAr is string && data.excerptAr.size() <= 360)) &&
+      data.contentEn is string && data.contentEn.size() >= 10 && data.contentEn.size() <= 15000 &&
+      (!('contentAr' in data) || (data.contentAr is string && data.contentAr.size() <= 15000)) &&
+      data.seoTitle is string && data.seoTitle.size() >= 3 && data.seoTitle.size() <= 100 &&
+      data.seoDescription is string && data.seoDescription.size() >= 5 && data.seoDescription.size() <= 260 &&
+      (!('seoKeywords' in data) || (data.seoKeywords is string && data.seoKeywords.size() <= 400)) &&
+      (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 300000)) &&
+      data.published is bool &&
+      data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidScrapRate(data) {
+      return data.keys().hasAll([
+        'categoryId', 'labelEn', 'labelAr', 'unitEn', 'unitAr', 'minRateSar', 'maxRateSar', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'categoryId', 'labelEn', 'labelAr', 'unitEn', 'unitAr', 'minRateSar', 'maxRateSar', 'updatedAt'
+      ]) &&
+      data.categoryId is string && data.categoryId.size() >= 2 && data.categoryId.size() <= 40 && data.categoryId.matches('^[a-z0-9_\\-]+$') &&
+      data.labelEn is string && data.labelEn.size() >= 2 && data.labelEn.size() <= 100 &&
+      data.labelAr is string && data.labelAr.size() >= 2 && data.labelAr.size() <= 100 &&
+      data.unitEn is string && data.unitEn.size() >= 1 && data.unitEn.size() <= 20 &&
+      data.unitAr is string && data.unitAr.size() >= 1 && data.unitAr.size() <= 20 &&
+      data.minRateSar is number && data.minRateSar >= 0 && data.minRateSar <= 100000 &&
+      data.maxRateSar is number && data.maxRateSar >= data.minRateSar && data.maxRateSar <= 100000 &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidYardMedia(data) {
+      return data.keys().hasAll([
+        'category', 'titleEn', 'imageUrl', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'category', 'titleEn', 'titleAr', 'metaEn', 'metaAr', 'imageUrl', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.category in ['ac', 'kitchen', 'appliances', 'metals'] &&
+      data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 120 &&
+      (!('titleAr' in data) || (data.titleAr is string && data.titleAr.size() <= 120)) &&
+      (!('metaEn' in data) || (data.metaEn is string && data.metaEn.size() <= 120)) &&
+      (!('metaAr' in data) || (data.metaAr is string && data.metaAr.size() <= 120)) &&
+      data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 300000 &&
+      data.published is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'name', 'phone', 'district', 'material', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'phone', 'district', 'material', 'details', 'status', 'adminNote', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+      data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+      data.district is string && data.district.size() >= 2 && data.district.size() <= 100 &&
+      data.material is string && data.material.size() >= 2 && data.material.size() <= 160 &&
+      (!('details' in data) || (data.details is string && data.details.size() <= 1000)) &&
+      data.status in ['new', 'contacted', 'completed'] &&
+      (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 500)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    // 1. Site Settings (public get, admin write)
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming());
+      allow update: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming());
+      allow delete: if false;
+    }
+
+    // 2. Page SEO (public read, admin write)
+    match /pageSeo/{pageId} {
+      allow get: if isValidId(pageId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(pageId) && isValidPageSeo(incoming()) && incoming().pageId == pageId;
+      allow update: if isAdmin() && isValidId(pageId) && isValidPageSeo(incoming()) && incoming().pageId == existing().pageId;
+      allow delete: if isAdmin() && isValidId(pageId);
+    }
+
+    // 3. CMS Pages & SEO Articles (published public read, admin full access)
+    match /cmsPages/{pageId} {
+      allow get: if isValidId(pageId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true;
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(pageId) && isValidCmsPage(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(pageId) && isValidCmsPage(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'pageType', 'titleEn', 'titleAr', 'excerptEn', 'excerptAr',
+          'contentEn', 'contentAr', 'seoTitle', 'seoDescription', 'seoKeywords',
+          'coverImage', 'published', 'authorName', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(pageId);
+    }
+
+    // 4. Scrap Rates (public read, admin write)
+    match /scrapRates/{rateId} {
+      allow get: if isValidId(rateId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(rateId) && isValidScrapRate(incoming()) && incoming().categoryId == rateId;
+      allow update: if isAdmin() && isValidId(rateId) && isValidScrapRate(incoming()) &&
+        incoming().categoryId == existing().categoryId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'labelEn', 'labelAr', 'unitEn', 'unitAr', 'minRateSar', 'maxRateSar', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(rateId);
+    }
+
+    // 5. Yard Media Gallery (published public read, admin write)
+    match /yardMedia/{mediaId} {
+      allow get: if isValidId(mediaId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true;
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(mediaId) && isValidYardMedia(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(mediaId) && isValidYardMedia(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'titleEn', 'titleAr', 'metaEn', 'metaAr', 'imageUrl', 'published', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // 6. Customer Pickup Inquiries (PII isolated: public create only, admin read/update/delete)
+    match /inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'new' &&
+        !('adminNote' in incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(inquiryId) && isValidInquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // 7. Admins Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}

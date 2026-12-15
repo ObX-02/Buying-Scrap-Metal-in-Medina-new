@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="52%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="archGrad" x1="28" y1="96" x2="100" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C4B5FD"/>
+      <stop offset="50%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="cubeGrad" x1="48" y1="42" x2="84" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="32" fill="url(#bgGrad)" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="3"/>
+  <path d="M32 88 C32 48, 52 28, 64 28 C76 28, 96 48, 96 88" stroke="url(#archGrad)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M44 90 C44 62, 54 46, 64 46 C74 46, 84 62, 84 90" stroke="#E0E7FF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="64,52 80,62 80,80 64,90 48,80 48,62" fill="url(#cubeGrad)" stroke="#FEF3C7" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 52 L64 90 M48 62 L64 71 L80 62" stroke="#FEF3C7" stroke-opacity="0.85" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="93" cy="37" r="6" fill="#FDE68A"/>
+</svg>

@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global business profile, 24/7 availability, and Medina location settings.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "availabilityEn": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "availabilityAr": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "locationAddressEn": { "type": "string", "minLength": 5, "maxLength": 220 },
+        "locationAddressAr": { "type": "string", "minLength": 5, "maxLength": 220 },
+        "googleMapsUrl": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "ownerName",
+        "phone",
+        "email",
+        "availabilityEn",
+        "availabilityAr",
+        "locationAddressEn",
+        "locationAddressAr",
+        "updatedAt"
+      ]
+    },
+    "PageSeo": {
+      "title": "PageSeo",
+      "description": "SEO metadata overrides for built-in website pages.",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "enum": ["home", "services", "gallery", "estimator", "coverage", "articles", "contact"]
+        },
+        "title": { "type": "string", "minLength": 5, "maxLength": 100 },
+        "metaDescription": { "type": "string", "minLength": 10, "maxLength": 260 },
+        "keywords": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "ogTitle": { "type": "string", "minLength": 5, "maxLength": 100 },
+        "ogDescription": { "type": "string", "minLength": 10, "maxLength": 260 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pageId", "title", "metaDescription", "keywords", "ogTitle", "ogDescription", "updatedAt"]
+    },
+    "CmsPage": {
+      "title": "CmsPage",
+      "description": "Admin-published custom website pages and SEO articles with images.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "pageType": { "type": "string", "enum": ["page", "article"] },
+        "titleEn": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "titleAr": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "excerptEn": { "type": "string", "minLength": 0, "maxLength": 360 },
+        "excerptAr": { "type": "string", "minLength": 0, "maxLength": 360 },
+        "contentEn": { "type": "string", "minLength": 10, "maxLength": 15000 },
+        "contentAr": { "type": "string", "minLength": 0, "maxLength": 15000 },
+        "seoTitle": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "seoDescription": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "seoKeywords": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 300000 },
+        "published": { "type": "boolean" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "pageType",
+        "titleEn",
+        "contentEn",
+        "seoTitle",
+        "seoDescription",
+        "published",
+        "authorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScrapRate": {
+      "title": "ScrapRate",
+      "description": "Live SAR buying rate ranges managed by the business admin.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9_\\-]+$" },
+        "labelEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "labelAr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "unitEn": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "unitAr": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "minRateSar": { "type": "number" },
+        "maxRateSar": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "labelEn", "labelAr", "unitEn", "unitAr", "minRateSar", "maxRateSar", "updatedAt"]
+    },
+    "YardMedia": {
+      "title": "YardMedia",
+      "description": "Gallery images managed by the admin for the public Yard Media showcase.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["ac", "kitchen", "appliances", "metals"] },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleAr": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "metaEn": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "metaAr": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "imageUrl": { "type": "string", "minLength": 5, "maxLength": 300000 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "titleEn", "imageUrl", "published", "createdAt", "updatedAt"]
+    },
+    "PickupInquiry": {
+      "title": "PickupInquiry",
+      "description": "Customer scrap pickup request containing PII (name and phone), readable only by admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "material": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "details": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["new", "contacted", "completed"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "district", "material", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin UID registry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site settings document (main)."
+    },
+    "/pageSeo/{pageId}": {
+      "schema": { "$ref": "#/entities/PageSeo" },
+      "description": "SEO settings for built-in sections/pages."
+    },
+    "/cmsPages/{pageId}": {
+      "schema": { "$ref": "#/entities/CmsPage" },
+      "description": "Dynamic custom pages and SEO articles authored by admin."
+    },
+    "/scrapRates/{rateId}": {
+      "schema": { "$ref": "#/entities/ScrapRate" },
+      "description": "Daily scrap buying rate ranges in SAR."
+    },
+    "/yardMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/YardMedia" },
+      "description": "Admin-managed yard & purchase gallery items."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/PickupInquiry" },
+      "description": "Customer pickup inquiries with PII restricted to admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Registry of additional admin accounts."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Buying Scrap Metal in Madinah",
+  "description": "Trusted 24/7 buyer of scrap metal, copper, aluminum kitchens, air conditioners, iron, and appliances in Al-Madinah Al-Munawwarah. Instant cash and free pickup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
