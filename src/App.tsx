@@ -35,7 +35,7 @@ import { Footer } from './components/Footer';
 import { PageReaderModal } from './components/PageReaderModal';
 import { AdminDashboard } from './components/AdminDashboard';
 
-const CANONICAL_ORIGIN = 'https://buying-scrap-metal-in-medina.vercel.app';
+const CANONICAL_ORIGIN = 'https://buying-scrap-metal-in-medina-new.vercel.app';
 
 function updateHeadMeta(
   title: string,

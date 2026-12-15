@@ -1,57 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/services</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/services</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/services/copper-wires-pipes-and-brass</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/services/copper-wires-pipes-and-brass</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/services/window-and-split-ac-units</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/services/window-and-split-ac-units</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/services/aluminum-kitchen-cabinets-and-steel-sinks</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/services/aluminum-kitchen-cabinets-and-steel-sinks</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/services/aluminum-iron-and-steel-beams</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/services/aluminum-iron-and-steel-beams</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/services/gas-stoves-ovens-and-washing-machines</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/services/gas-stoves-ovens-and-washing-machines</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/gallery</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/services/24-7-truck-dispatch-and-digital-weighing</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/rates</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/gallery</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/rates</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/guides</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/guides</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://buying-scrap-metal-in-medina.vercel.app/contact</loc>
+    <loc>https://buying-scrap-metal-in-medina-new.vercel.app/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
