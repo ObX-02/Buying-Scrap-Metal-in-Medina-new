@@ -1428,7 +1428,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <p className="text-xs text-slate-400">Google Search Result Preview</p>
                   <p className="text-base font-medium text-sky-300">{seoForm.title}</p>
                   <p className="text-xs text-emerald-300" dir="ltr">
-                    https://buying-scrap-metal-in-medina.vercel.app/
+                    https://buying-scrap-metal-in-medina-new.vercel.app/
                     {BUILTIN_PAGE_LABELS.find((b) => b.id === selectedSeoPage)?.path || ''}
                   </p>
                   <p className="text-xs text-slate-300 leading-relaxed">
