@@ -47,19 +47,19 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="cosmic-canvas text-white min-h-[82vh] py-10 lg:py-16"
+      className="sky-canvas text-slate-900 min-h-[82vh] py-10 lg:py-16"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-400">
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500">
             <a
               href="/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/');
               }}
-              className="hover:text-white transition-colors"
+              className="hover:text-sky-600 transition-colors"
             >
               {isEn ? 'Home' : 'الرئيسية'}
             </a>
@@ -70,7 +70,7 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
                 e.preventDefault();
                 onNavigate(isServicePage ? '/services' : '/guides');
               }}
-              className="hover:text-white transition-colors"
+              className="hover:text-sky-600 transition-colors"
             >
               {isServicePage
                 ? isEn
@@ -81,7 +81,7 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
                 : 'الأدلة'}
             </a>
             <span aria-hidden="true">/</span>
-            <span className="text-violet-300 font-medium truncate max-w-[220px] sm:max-w-xs">
+            <span className="text-sky-600 font-semibold truncate max-w-[220px] sm:max-w-xs">
               {page.slug}
             </span>
           </div>
@@ -89,7 +89,7 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-violet-300 hover:text-amber-300 cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-sky-600 hover:text-sky-700 cursor-pointer"
           >
             <ArrowLeft className={`w-4 h-4 ${!isEn ? 'rotate-180' : ''}`} aria-hidden="true" />
             <span>
@@ -104,9 +104,9 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
           </button>
         </div>
 
-        <div className="bubble-panel rounded-3xl overflow-hidden shadow-xl">
+        <div className="sky-panel rounded-2xl overflow-hidden shadow-xl">
           {page.coverImage && (
-            <div className="aspect-[16/9] w-full bg-[#090A1A] border-b border-indigo-200/15 overflow-hidden">
+            <div className="aspect-[16/9] w-full bg-sky-50 border-b border-sky-100 overflow-hidden">
               <ResilientImage
                 src={page.coverImage}
                 alt={title}
@@ -117,8 +117,8 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
           )}
 
           <div className="p-6 sm:p-10">
-            <p className="text-xs text-slate-400 mb-3 flex flex-wrap items-center gap-2">
-              <span className="text-amber-300 font-semibold">
+            <p className="text-xs text-slate-500 mb-3 flex flex-wrap items-center gap-2">
+              <span className="text-sky-600 font-bold">
                 {isServicePage
                   ? isEn
                     ? '24/7 Madinah Service'
@@ -136,19 +136,19 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
             </p>
 
             <h1
-              className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white mb-6"
+              className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 mb-6"
               style={{ textWrap: 'balance' }}
             >
               {title}
             </h1>
 
             {linkedRate && (
-              <div className="mb-8 p-5 rounded-2xl bg-[#0B0F1D]/80 border border-amber-400/25 flex flex-wrap items-center justify-between gap-4">
+              <div className="mb-8 p-5 rounded-2xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs font-semibold text-sky-700">
                     {isEn ? 'Indicative Madinah Buying Rate' : 'السعر التقديري الحالي في المدينة'}
                   </p>
-                  <p className="font-mono-nums text-2xl font-bold text-amber-300 mt-0.5" dir="ltr">
+                  <p className="font-mono-nums text-2xl font-bold text-slate-900 mt-0.5" dir="ltr">
                     {linkedRate.minRateSar} – {linkedRate.maxRateSar} SAR /{' '}
                     {isEn ? linkedRate.unitEn : linkedRate.unitAr}
                   </p>
@@ -156,29 +156,29 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('/rates')}
-                  className="px-4 py-2 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold sky-btn-primary rounded-full cursor-pointer"
                 >
                   {isEn ? 'Open SAR Calculator' : 'افتح حاسبة الأسعار'}
                 </button>
               </div>
             )}
 
-            <div className="space-y-4 text-base text-slate-200 leading-relaxed">
+            <div className="space-y-4 text-base text-slate-700 leading-relaxed">
               {paragraphs.map((para, index) => (
                 <p key={index}>{para}</p>
               ))}
             </div>
 
             {page.seoKeywords && (
-              <div className="mt-8 pt-6 border-t border-white/10 text-xs text-slate-400">
-                <span className="font-semibold text-slate-200">
+              <div className="mt-8 pt-6 border-t border-sky-100 text-xs text-slate-500">
+                <span className="font-bold text-slate-700">
                   {isEn ? 'Topics: ' : 'الكلمات المفتاحية: '}
                 </span>
                 <span>{page.seoKeywords}</span>
               </div>
             )}
 
-            <div className="mt-8 pt-6 border-t border-indigo-200/15 bg-[#090A1A]/75 -mx-6 sm:-mx-10 -mb-6 sm:-mb-10 px-6 sm:px-10 py-7 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-8 pt-6 border-t border-slate-800 bg-[#0B1628] text-white -mx-6 sm:-mx-10 -mb-6 sm:-mb-10 px-6 sm:px-10 py-7 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="font-display text-lg font-bold text-white">
                   {isEn
@@ -196,15 +196,15 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onBookPickup(title)}
-                  className="px-5 py-2.5 text-sm font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full transition-colors cursor-pointer"
+                  className="px-5 py-2.5 text-sm font-bold sky-btn-primary rounded-full cursor-pointer"
                 >
                   {isEn ? 'Book Free Pickup' : 'احجز سحب مجاني'}
                 </button>
                 <a
                   href={`tel:${cleanPhone}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bubble-panel hover:border-amber-300/60 rounded-full transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-full transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-amber-300" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-sky-400" aria-hidden="true" />
                   <span className="font-mono-nums" dir="ltr">
                     {settings.phone}
                   </span>
@@ -213,7 +213,7 @@ export const PageReaderModal: React.FC<PageReaderModalProps> = ({
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-full transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-full transition-colors"
                 >
                   <MessageSquare className="w-4 h-4" aria-hidden="true" />
                   <span>{isEn ? 'WhatsApp' : 'واتساب'}</span>

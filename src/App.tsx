@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { MessageCircle, Phone } from 'lucide-react';
 import {
   DEFAULT_CMS_PAGES,
   DEFAULT_PAGE_SEO,
@@ -334,122 +334,158 @@ export default function App() {
     navigate('/contact');
   };
 
+  const handleQuickCallback = (contactValue: string) => {
+    if (contactValue) {
+      setPrefilledDetails(`Callback requested via Footer: ${contactValue}`);
+    }
+    navigate('/contact');
+  };
+
+  const cleanPhone = siteSettings.phone.replace(/\s+/g, '');
+  const floatingWaHref = `https://wa.me/${
+    cleanPhone.startsWith('0') ? `966${cleanPhone.slice(1)}` : cleanPhone
+  }?text=${encodeURIComponent(
+    `Salam ${siteSettings.ownerName}, I want to sell scrap metal in Madinah.`
+  )}`;
+
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col cosmic-canvas text-slate-100">
-        {parsedRoute.key !== 'admin' && (
-          <Header
+    <div className="min-h-screen flex flex-col sky-canvas text-slate-900">
+      {parsedRoute.key !== 'admin' && (
+        <Header
+          lang={lang}
+          brandName={siteSettings.brandName}
+          phone={siteSettings.phone}
+          currentPath={locationState.pathname}
+          activeRoute={parsedRoute.key}
+          onNavigate={navigate}
+        />
+      )}
+
+      <main className="flex-1">
+        {parsedRoute.key === 'admin' ? (
+          <AdminDashboard
+            key="admin-view"
+            activeTabFromUrl={parsedRoute.adminTab || 'inquiries'}
+            currentPath={locationState.pathname || '/admin/leads'}
+            siteSettings={siteSettings}
+            pageSeoMap={pageSeoMap}
+            cmsPages={mergedCmsPages}
+            scrapRates={scrapRates}
+            yardMedia={yardMedia}
+            onRefreshPublicData={() => loadPublicData(true)}
+            onNavigate={navigate}
+            onExitAdmin={() => {
+              loadPublicData(false);
+              navigate('/');
+            }}
+          />
+        ) : (parsedRoute.key === 'service-detail' || parsedRoute.key === 'page-detail') &&
+          activeDetailPage ? (
+          <PageReaderModal
+            key={`detail-${activeDetailPage.slug}`}
             lang={lang}
-            brandName={siteSettings.brandName}
-            currentPath={locationState.pathname}
-            activeRoute={parsedRoute.key}
+            page={activeDetailPage}
+            settings={siteSettings}
+            rates={scrapRates}
+            onBack={() =>
+              navigate(activeDetailPage.pageType === 'page' ? '/services' : '/guides')
+            }
+            onNavigate={navigate}
+            onBookPickup={handleBookFromPage}
+          />
+        ) : parsedRoute.key === 'services' ? (
+          <ServicesPage
+            key="services-view"
+            lang={lang}
+            cmsPages={mergedCmsPages}
+            initialSearch={parsedRoute.search || ''}
+            onNavigate={navigate}
+            onEnquireService={handleBookFromPage}
+          />
+        ) : parsedRoute.key === 'gallery' ? (
+          <YardMediaGallery
+            key="gallery-view"
+            lang={lang}
+            extraMedia={yardMedia}
             onNavigate={navigate}
           />
+        ) : parsedRoute.key === 'rates' ? (
+          <div key="rates-view">
+            <EstimatorAndProcess
+              lang={lang}
+              rates={scrapRates}
+              selectedCategoryId={selectedEstimatorCategory}
+              onNavigate={navigate}
+              onApplyEstimate={handleApplyEstimate}
+            />
+            <CoverageAndFaq
+              lang={lang}
+              settings={siteSettings}
+              onSelectDistrict={handleSelectDistrict}
+            />
+          </div>
+        ) : parsedRoute.key === 'guides' ? (
+          <ArticlesAndPagesSection
+            key="guides-view"
+            lang={lang}
+            pages={mergedCmsPages}
+            onNavigate={navigate}
+          />
+        ) : parsedRoute.key === 'contact' ? (
+          <QuoteContactSection
+            key="contact-view"
+            lang={lang}
+            settings={siteSettings}
+            prefilledMaterial={prefilledMaterial}
+            prefilledDetails={prefilledDetails}
+            prefilledDistrict={prefilledDistrict}
+            onNavigate={navigate}
+          />
+        ) : (
+          <HomeView
+            key="home-view"
+            lang={lang}
+            settings={siteSettings}
+            cmsPages={mergedCmsPages}
+            extraMedia={yardMedia}
+            onToggleLang={setLang}
+            onNavigate={navigate}
+            onEnquireService={handleBookFromPage}
+            onSelectDistrict={handleSelectDistrict}
+          />
         )}
+      </main>
 
-        <main className="flex-1">
-          <AnimatePresence mode="wait">
-            {parsedRoute.key === 'admin' ? (
-              <AdminDashboard
-                key="admin-view"
-                activeTabFromUrl={parsedRoute.adminTab || 'inquiries'}
-                currentPath={locationState.pathname || '/admin/leads'}
-                siteSettings={siteSettings}
-                pageSeoMap={pageSeoMap}
-                cmsPages={mergedCmsPages}
-                scrapRates={scrapRates}
-                yardMedia={yardMedia}
-                onRefreshPublicData={() => loadPublicData(true)}
-                onNavigate={navigate}
-                onExitAdmin={() => {
-                  loadPublicData(false);
-                  navigate('/');
-                }}
-              />
-            ) : (parsedRoute.key === 'service-detail' || parsedRoute.key === 'page-detail') &&
-              activeDetailPage ? (
-              <PageReaderModal
-                key={`detail-${activeDetailPage.slug}`}
-                lang={lang}
-                page={activeDetailPage}
-                settings={siteSettings}
-                rates={scrapRates}
-                onBack={() =>
-                  navigate(activeDetailPage.pageType === 'page' ? '/services' : '/guides')
-                }
-                onNavigate={navigate}
-                onBookPickup={handleBookFromPage}
-              />
-            ) : parsedRoute.key === 'services' ? (
-              <ServicesPage
-                key="services-view"
-                lang={lang}
-                cmsPages={mergedCmsPages}
-                initialSearch={parsedRoute.search || ''}
-                onNavigate={navigate}
-              />
-            ) : parsedRoute.key === 'gallery' ? (
-              <YardMediaGallery
-                key="gallery-view"
-                lang={lang}
-                extraMedia={yardMedia}
-                onNavigate={navigate}
-              />
-            ) : parsedRoute.key === 'rates' ? (
-              <div key="rates-view">
-                <EstimatorAndProcess
-                  lang={lang}
-                  rates={scrapRates}
-                  selectedCategoryId={selectedEstimatorCategory}
-                  onNavigate={navigate}
-                  onApplyEstimate={handleApplyEstimate}
-                />
-                <CoverageAndFaq
-                  lang={lang}
-                  settings={siteSettings}
-                  onSelectDistrict={handleSelectDistrict}
-                />
-              </div>
-            ) : parsedRoute.key === 'guides' ? (
-              <ArticlesAndPagesSection
-                key="guides-view"
-                lang={lang}
-                pages={mergedCmsPages}
-                onNavigate={navigate}
-              />
-            ) : parsedRoute.key === 'contact' ? (
-              <QuoteContactSection
-                key="contact-view"
-                lang={lang}
-                settings={siteSettings}
-                prefilledMaterial={prefilledMaterial}
-                prefilledDetails={prefilledDetails}
-                prefilledDistrict={prefilledDistrict}
-                onNavigate={navigate}
-              />
-            ) : (
-              <HomeView
-                key="home-view"
-                lang={lang}
-                settings={siteSettings}
-                cmsPages={mergedCmsPages}
-                extraMedia={yardMedia}
-                onToggleLang={setLang}
-                onNavigate={navigate}
-              />
-            )}
-          </AnimatePresence>
-        </main>
-
-        {parsedRoute.key !== 'admin' && (
+      {parsedRoute.key !== 'admin' && (
+        <>
           <Footer
             lang={lang}
             settings={siteSettings}
             customPages={mergedCmsPages}
             onNavigate={navigate}
+            onQuickCallback={handleQuickCallback}
           />
-        )}
-      </div>
-    </MotionConfig>
+
+          {/* Compact Corner Floating WhatsApp & Call Buttons matching Reference Video */}
+          <a
+            href={floatingWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={lang === 'en' ? 'Chat on WhatsApp' : 'تواصل عبر واتساب'}
+            className="fixed bottom-4 start-4 z-30 w-12 h-12 rounded-full bg-[#25D366] hover:brightness-105 text-white shadow-lg flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            <MessageCircle className="w-6 h-6" aria-hidden="true" />
+          </a>
+
+          <a
+            href={`tel:${cleanPhone}`}
+            aria-label={lang === 'en' ? `Call ${siteSettings.phone}` : `اتصل على ${siteSettings.phone}`}
+            className="fixed bottom-4 end-4 z-30 w-12 h-12 rounded-full sky-btn-primary shadow-lg flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            <Phone className="w-5 h-5" aria-hidden="true" />
+          </a>
+        </>
+      )}
+    </div>
   );
 }

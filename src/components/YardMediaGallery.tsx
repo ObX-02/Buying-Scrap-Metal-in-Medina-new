@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2, Play, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BUSINESS_INFO, Language, REAL_YARD_PHOTOS, YardPhotoItem } from '../data/scrapData';
@@ -20,7 +20,19 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
 }) => {
   const [photoFilter, setPhotoFilter] = useState<PhotoFilter>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const isEn = lang === 'en';
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    return () => {
+      if (vid) {
+        vid.pause();
+        vid.removeAttribute('src');
+        vid.load();
+      }
+    };
+  }, []);
 
   const combinedPhotos: YardPhotoItem[] = [
     ...extraMedia
@@ -78,7 +90,7 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
     lightboxIndex !== null ? filteredPhotos[lightboxIndex] ?? null : null;
 
   return (
-    <section className="min-h-[82vh] py-12 lg:py-16 cosmic-canvas text-white">
+    <section className="min-h-[82vh] py-12 lg:py-16 sky-canvas text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <a
           href="/"
@@ -86,31 +98,31 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
             e.preventDefault();
             onNavigate('/');
           }}
-          className="inline-flex items-center gap-2 text-sm font-medium text-violet-300 hover:text-amber-300 mb-6"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-sky-600 hover:text-sky-700 mb-6"
         >
           <ArrowLeft className={`w-4 h-4 ${!isEn ? 'rotate-180' : ''}`} aria-hidden="true" />
           <span>{isEn ? 'Back to Home' : 'العودة للرئيسية'}</span>
         </a>
 
         <div className="max-w-2xl mb-10">
-          <p className="text-xs font-semibold tracking-wider text-violet-300 uppercase mb-2">
+          <p className="text-xs font-bold tracking-wider text-sky-600 uppercase mb-2">
             {isEn ? 'Live Yard & Real Purchases' : 'فيديو الساحة ومشترياتنا الحقيقية'}
           </p>
           <h1
-            className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white"
+            className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-900"
             style={{ textWrap: 'balance' }}
           >
             {isEn ? (
               <>
-                Inside Our <span className="text-violet-300">Madinah Yard</span> & Buybacks
+                Inside Our <span className="text-sky-600">Madinah Yard</span> & Buybacks
               </>
             ) : (
               <>
-                جولة داخل <span className="text-violet-300">ساحتنا بالمدينة</span> والمشتريات
+                جولة داخل <span className="text-sky-600">ساحتنا بالمدينة</span> والمشتريات
               </>
             )}
           </h1>
-          <p className="text-base text-slate-300 mt-3 leading-relaxed">
+          <p className="text-base text-slate-600 mt-3 leading-relaxed">
             {isEn
               ? 'Inspect our real yard video and actual items purchased from homeowners, apartments, and workshops across Al-Madinah Al-Munawwarah.'
               : 'شاهد الفيديو الحقيقي لساحة التجميع والصور الواقعية للمكيفات ومطابخ الألمنيوم والأجهزة التي نشتريها يومياً في المدينة المنورة.'}
@@ -119,9 +131,10 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
 
         {/* Featured Yard Video Showcase */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-14">
-          <div className="lg:col-span-7 bubble-panel rounded-3xl overflow-hidden flex flex-col">
-            <div className="relative w-full aspect-video bg-black flex items-center justify-center">
+          <div className="lg:col-span-7 sky-panel rounded-2xl overflow-hidden flex flex-col">
+            <div className="relative w-full aspect-video bg-slate-950 flex items-center justify-center">
               <video
+                ref={videoRef}
                 src={BUSINESS_INFO.yardVideoSrc}
                 poster={BUSINESS_INFO.heroImageSrc}
                 controls
@@ -134,9 +147,9 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
                   : 'متصفحك لا يدعم تشغيل الفيديو.'}
               </video>
             </div>
-            <div className="px-5 py-4 border-t border-indigo-200/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-              <span className="font-medium text-white flex items-center gap-2">
-                <Play className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+            <div className="px-5 py-4 border-t border-sky-100 bg-white flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span className="font-bold text-slate-900 flex items-center gap-2">
+                <Play className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
                 {isEn
                   ? 'Madinah Scrap Yard Walkthrough Video'
                   : 'فيديو جولة ساحة السكراب بالمدينة المنورة'}
@@ -149,9 +162,9 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-5 bubble-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-[#0B1628] text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-lg">
             <div>
-              <p className="text-xs text-violet-300 font-semibold uppercase tracking-wider mb-2">
+              <p className="text-xs text-sky-400 font-bold uppercase tracking-wider mb-2">
                 {isEn
                   ? 'Verified 24/7 Local Buyer · GHXW+M44 Madinah'
                   : 'مشتري معتمد ٢٤ ساعة · GHXW+M44 المدينة المنورة'}
@@ -168,15 +181,15 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-5 border-t border-indigo-200/15">
+            <div className="grid grid-cols-2 gap-4 pt-5 border-t border-slate-700/80">
               <div>
-                <p className="font-mono-nums text-2xl font-bold text-amber-300">24/7</p>
+                <p className="font-mono-nums text-2xl font-bold text-sky-400">24/7</p>
                 <p className="text-xs text-slate-300 mt-0.5">
                   {isEn ? 'Open Day & Night' : 'متاح طوال اليوم والليل'}
                 </p>
               </div>
               <div>
-                <p className="font-mono-nums text-2xl font-bold text-amber-300">
+                <p className="font-mono-nums text-2xl font-bold text-sky-400">
                   {combinedPhotos.length}+
                 </p>
                 <p className="text-xs text-slate-300 mt-0.5">
@@ -189,14 +202,14 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
 
         {/* Filter Bar + Uniform 3-Column Equal-Height Photo Grid */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <h2 className="font-display text-2xl font-bold text-white">
+          <h2 className="font-display text-2xl font-bold text-slate-900">
             {isEn ? 'Recent Items Purchased in Madinah' : 'نماذج حقيقية من مشترياتنا'}
           </h2>
 
           <div
             role="tablist"
             aria-label="Filter real yard photos"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 bubble-panel rounded-2xl self-start sm:self-auto"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 sky-panel rounded-2xl self-start sm:self-auto"
           >
             {filterTabs.map((tab) => {
               const active = photoFilter === tab.key;
@@ -210,10 +223,10 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
                     setPhotoFilter(tab.key);
                     setLightboxIndex(null);
                   }}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-white text-slate-950 font-semibold'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-sky-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50'
                   }`}
                 >
                   {isEn ? tab.labelEn : tab.labelAr}
@@ -233,9 +246,9 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
               viewport={{ once: true, amount: 0.08 }}
               transition={{ duration: 0.28, delay: (idx % 3) * 0.04 }}
               onClick={() => setLightboxIndex(idx)}
-              className="group h-full text-start bubble-card rounded-3xl overflow-hidden hover:-translate-y-1.5 transition-all duration-200 flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="group h-full text-start sky-card rounded-2xl overflow-hidden hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0A0B1E] border-b border-indigo-200/15">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-sky-50 border-b border-sky-100">
                 <ResilientImage
                   src={photo.src}
                   alt={isEn ? photo.titleEn : photo.titleAr}
@@ -244,16 +257,16 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute top-3.5 end-3.5 p-2 rounded-full bg-[#12132C]/80 border border-indigo-200/30 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-3.5 end-3.5 p-2 rounded-full bg-white/90 border border-sky-200 text-sky-700 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
                 >
                   <Maximize2 className="w-4 h-4" />
                 </span>
               </div>
               <div className="p-5">
-                <p className="text-xs text-amber-300 truncate">
+                <p className="text-xs font-semibold text-sky-600 truncate">
                   {isEn ? photo.metaEn : photo.metaAr}
                 </p>
-                <p className="font-display text-base font-bold text-white mt-1 truncate">
+                <p className="font-display text-base font-bold text-slate-900 mt-1 truncate">
                   {isEn ? photo.titleEn : photo.titleAr}
                 </p>
               </div>
@@ -268,19 +281,19 @@ export const YardMediaGallery: React.FC<YardMediaGalleryProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={isEn ? activePhoto.titleEn : activePhoto.titleAr}
-          className="fixed inset-0 z-50 bg-[#070815]/92 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative max-w-4xl w-full bubble-panel rounded-3xl overflow-hidden"
+            className="relative max-w-4xl w-full bg-[#0B1628] border border-sky-800 rounded-2xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-indigo-200/15 text-white">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700 text-white">
               <div>
                 <p className="text-sm font-semibold">
                   {isEn ? activePhoto.titleEn : activePhoto.titleAr}
                 </p>
-                <p className="text-xs text-amber-300">
+                <p className="text-xs text-sky-300">
                   {isEn ? activePhoto.metaEn : activePhoto.metaAr}
                 </p>
               </div>

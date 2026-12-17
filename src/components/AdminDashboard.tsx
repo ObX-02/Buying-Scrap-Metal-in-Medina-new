@@ -10,6 +10,7 @@ import {
   Inbox,
   LogIn,
   LogOut,
+  Mail,
   MapPin,
   MessageSquare,
   Phone,
@@ -19,6 +20,7 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
@@ -205,6 +207,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [inquiryFilter, setInquiryFilter] = useState<'all' | 'new' | 'contacted' | 'completed'>('all');
   const [inquirySearch, setInquirySearch] = useState('');
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [previewLeadPhoto, setPreviewLeadPhoto] = useState<{ src: string; name: string } | null>(null);
 
   // 2. Business settings & rates state
   const [settingsForm, setSettingsForm] = useState<SiteSettings>(siteSettings);
@@ -662,6 +665,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       !q ||
       inq.name.toLowerCase().includes(q) ||
       inq.phone.toLowerCase().includes(q) ||
+      (inq.email || '').toLowerCase().includes(q) ||
       inq.district.toLowerCase().includes(q) ||
       inq.material.toLowerCase().includes(q);
     return matchesStatus && matchesQuery;
@@ -669,37 +673,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   if (!authReady) {
     return (
-      <div className="min-h-[85vh] flex items-center justify-center cosmic-canvas text-white">
-        <div className="text-sm text-violet-200">Checking admin session...</div>
+      <div className="min-h-[85vh] flex items-center justify-center sky-canvas text-slate-900">
+        <div className="text-sm font-semibold text-sky-700">Checking admin session...</div>
       </div>
     );
   }
 
   if (!authUser || !isAuthorized) {
     return (
-      <div className="min-h-screen cosmic-canvas text-white flex items-center justify-center p-4">
-        <div className="max-w-md w-full bubble-panel rounded-3xl p-8">
+      <div className="min-h-screen sky-canvas text-slate-900 flex items-center justify-center p-4">
+        <div className="max-w-md w-full sky-panel rounded-2xl p-8">
           <div className="flex items-center gap-3 mb-5">
             <BrandLogo size={48} className="shrink-0" />
-            <div className="w-11 h-11 rounded-2xl bg-violet-500/20 border border-violet-300/30 text-amber-300 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
-          <h1 className="font-display text-2xl font-bold text-white mb-2">
+          <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
             Admin Console Access
           </h1>
-          <p className="text-sm text-slate-300 leading-relaxed mb-6">
+          <p className="text-sm text-slate-600 leading-relaxed mb-6">
             Sign in with your authorized Google account to manage 24/7 pickup leads, update page SEO, edit existing pages, or publish new service pages.
           </p>
 
           {authUser && !isAuthorized && (
-            <div className="mb-5 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200">
-              Signed in as <span className="font-semibold text-white">{authUser.email}</span>, which is not authorized as an admin. Please sign in with the registered owner Gmail account.
+            <div className="mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              Signed in as <span className="font-bold text-slate-900">{authUser.email}</span>, which is not authorized as an admin. Please sign in with the registered owner Gmail account.
             </div>
           )}
 
           {authError && (
-            <div className="mb-5 p-3.5 rounded-2xl bg-red-500/15 border border-red-400/40 text-xs text-red-200">
+            <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">
               {authError}
             </div>
           )}
@@ -709,7 +713,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               type="button"
               onClick={handleSignIn}
               disabled={signingIn}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-semibold text-slate-950 bg-white hover:bg-amber-100 disabled:opacity-60 disabled:cursor-not-allowed rounded-full transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-bold sky-btn-primary disabled:opacity-60 disabled:cursor-not-allowed rounded-full cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>{signingIn ? 'Opening Google Sign-In...' : 'Sign In with Google'}</span>
@@ -719,7 +723,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => signOut(auth)}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-white/10 hover:bg-white/15 border border-indigo-200/20 rounded-full transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out</span>
@@ -729,7 +733,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={onExitAdmin}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-violet-300 hover:text-amber-300 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-sky-600 hover:text-sky-700 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Return to Public Website</span>
@@ -756,16 +760,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const activeTabMeta = sidebarTabs.find((t) => t.id === activeTab) || sidebarTabs[0];
 
   return (
-    <div className="min-h-screen cosmic-canvas text-white flex flex-col lg:flex-row">
-      {/* Dark Cosmic Bubble Sidebar */}
-      <aside className="w-full lg:w-68 bg-[#0C0D22]/90 backdrop-blur-xl text-slate-200 border-b lg:border-b-0 lg:border-e border-indigo-200/15 shrink-0 flex flex-col">
-        <div className="p-5 border-b border-indigo-200/15 flex items-center gap-3">
+    <div className="min-h-screen sky-canvas text-slate-900 flex flex-col lg:flex-row">
+      {/* Deep Sky-Navy Sidebar */}
+      <aside className="w-full lg:w-68 bg-[#0B1628] text-slate-200 border-b lg:border-b-0 lg:border-e border-slate-800 shrink-0 flex flex-col">
+        <div className="p-5 border-b border-slate-800 flex items-center gap-3">
           <BrandLogo size={38} className="shrink-0" />
           <div className="min-w-0">
             <p className="font-display text-sm font-bold text-white truncate">
               Madinah Scrap Admin
             </p>
-            <p className="text-xs text-violet-300 truncate mt-0.5">{authUser.email}</p>
+            <p className="text-xs text-sky-300 truncate mt-0.5">{authUser.email}</p>
           </div>
         </div>
 
@@ -778,14 +782,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => switchAdminTab(tab.id)}
-                className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-gradient-to-r from-violet-600/80 to-indigo-600/80 text-white border border-indigo-200/30 shadow-md'
+                    ? 'sky-btn-primary text-white shadow-md'
                     : 'text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-sky-400'}`}
+                    aria-hidden="true"
+                  />
                   <span>{tab.label}</span>
                 </span>
               </button>
@@ -793,11 +800,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           })}
         </nav>
 
-        <div className="hidden lg:block p-4 mt-auto border-t border-indigo-200/15 space-y-2.5">
+        <div className="hidden lg:block p-4 mt-auto border-t border-slate-800 space-y-2.5">
           <button
             type="button"
             onClick={onExitAdmin}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-900 bg-white hover:bg-sky-50 rounded-full transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>View Live Website</span>
@@ -813,17 +820,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </aside>
 
-      {/* Main Cosmic Workspace */}
+      {/* Main Sky Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar with Active Route URL Display */}
-        <div className="bg-[#0C0D22]/75 backdrop-blur-xl border-b border-indigo-200/15 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-white/95 backdrop-blur-md border-b border-sky-100 px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-xs">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-medium text-slate-300">Admin Console</span>
-            <span aria-hidden="true" className="text-slate-500">/</span>
-            <span className="font-semibold text-amber-300">{activeTabMeta.label}</span>
+            <span className="font-medium text-slate-500">Admin Console</span>
+            <span aria-hidden="true" className="text-slate-300">/</span>
+            <span className="font-bold text-sky-600">{activeTabMeta.label}</span>
             <span
               dir="ltr"
-              className="ms-2 font-mono-nums text-xs text-violet-200 bg-violet-500/15 border border-violet-300/25 px-3 py-1 rounded-full"
+              className="ms-2 font-mono-nums text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full"
             >
               {currentPath.startsWith('/admin') ? currentPath : activeTabMeta.path}
             </span>
@@ -833,7 +840,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold sky-btn-dark rounded-full whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>View Website</span>
@@ -847,8 +854,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               role="status"
               className={`px-4 py-3.5 rounded-2xl border text-sm font-medium flex flex-wrap items-center justify-between gap-3 ${
                 feedback.type === 'ok'
-                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                  : 'bg-red-500/15 border-red-400/40 text-red-200'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border-red-200 text-red-700'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -859,7 +866,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate(feedback.openHref!)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold sky-btn-primary rounded-full cursor-pointer"
                 >
                   <span>Open Live Page</span>
                   <ExternalLink className="w-3 h-3" />
@@ -872,38 +879,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'inquiries' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bubble-panel rounded-3xl p-5">
-                  <p className="text-xs text-slate-300">Total Inquiries</p>
-                  <p className="font-mono-nums text-2xl font-bold text-white mt-1">
+                <div className="sky-panel rounded-2xl p-5">
+                  <p className="text-xs font-semibold text-slate-500">Total Inquiries</p>
+                  <p className="font-mono-nums text-2xl font-bold text-slate-900 mt-1">
                     {inquiries.length}
                   </p>
                 </div>
-                <div className="bubble-panel rounded-3xl p-5">
-                  <p className="text-xs text-slate-300">New / Pending Dispatch</p>
-                  <p className="font-mono-nums text-2xl font-bold text-amber-300 mt-1">
+                <div className="sky-panel rounded-2xl p-5">
+                  <p className="text-xs font-semibold text-slate-500">New / Pending Dispatch</p>
+                  <p className="font-mono-nums text-2xl font-bold text-sky-600 mt-1">
                     {inquiries.filter((i) => i.status === 'new').length}
                   </p>
                 </div>
-                <div className="bubble-panel rounded-3xl p-5">
-                  <p className="text-xs text-slate-300">Published Pages & Articles</p>
-                  <p className="font-mono-nums text-2xl font-bold text-violet-300 mt-1">
+                <div className="sky-panel rounded-2xl p-5">
+                  <p className="text-xs font-semibold text-slate-500">Published Pages & Articles</p>
+                  <p className="font-mono-nums text-2xl font-bold text-slate-900 mt-1">
                     {cmsPages.filter((p) => p.published).length}
                   </p>
                 </div>
               </div>
 
-              <div className="bubble-panel rounded-3xl overflow-hidden">
-                <div className="p-4 border-b border-indigo-200/15 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#090A1A] border border-indigo-200/15 rounded-2xl">
+              <div className="sky-panel rounded-2xl overflow-hidden">
+                <div className="p-4 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1 p-1 bg-sky-50 border border-sky-200 rounded-xl">
                     {(['all', 'new', 'contacted', 'completed'] as const).map((st) => (
                       <button
                         key={st}
                         type="button"
                         onClick={() => setInquiryFilter(st)}
-                        className={`px-3.5 py-1.5 text-xs font-medium rounded-xl capitalize cursor-pointer ${
+                        className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg capitalize cursor-pointer ${
                           inquiryFilter === st
-                            ? 'bg-white text-slate-950 font-semibold'
-                            : 'text-slate-300 hover:text-white'
+                            ? 'bg-sky-600 text-white shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
                         {st}
@@ -912,82 +919,127 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
 
                   <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 text-violet-300 absolute start-3.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-sky-600 absolute start-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={inquirySearch}
                       onChange={(e) => setInquirySearch(e.target.value)}
                       placeholder="Search name, phone, district..."
-                      className="w-full cosmic-input rounded-full ps-9 pe-3 py-2 text-xs"
+                      className="w-full sky-input rounded-full ps-9 pe-3 py-2 text-xs"
                     />
                   </div>
                 </div>
 
                 {loadingInquiries ? (
-                  <div className="p-8 text-center text-sm text-slate-300">
+                  <div className="p-8 text-center text-sm text-slate-600">
                     Loading pickup inquiries...
                   </div>
                 ) : filteredInquiries.length === 0 ? (
                   <div className="p-10 text-center space-y-2">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-sm font-bold text-slate-900">
                       No matching pickup requests yet
                     </p>
-                    <p className="text-xs text-slate-300">
+                    <p className="text-xs text-slate-600">
                       When customers submit the 24/7 pickup form on the website, leads appear here with WhatsApp & Call quick replies.
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-indigo-200/15">
+                  <div className="divide-y divide-sky-100">
                     {filteredInquiries.map((item) => {
                       const waNum = item.phone.startsWith('0')
                         ? `966${item.phone.slice(1)}`
                         : item.phone.replace(/^\+/, '');
                       return (
-                        <div key={item.id} className="p-5 hover:bg-white/[0.03] space-y-3">
+                        <div key={item.id} className="p-5 hover:bg-sky-50/40 space-y-3">
                           <div className="flex flex-wrap items-start justify-between gap-4">
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2 text-sm">
-                                <span className="font-bold text-white">{item.name}</span>
-                                <span aria-hidden="true" className="text-slate-500">
-                                  ·
-                                </span>
-                                <span className="font-mono-nums font-semibold text-amber-300" dir="ltr">
-                                  {item.phone}
-                                </span>
-                                <span aria-hidden="true" className="text-slate-500">
-                                  ·
-                                </span>
-                                <span className="text-violet-200">{item.district}</span>
+                            <div className="flex items-start gap-3 min-w-0">
+                              {item.photoDataUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPreviewLeadPhoto({
+                                      src: item.photoDataUrl!,
+                                      name: `${item.name} — ${item.material}`,
+                                    })
+                                  }
+                                  className="shrink-0 rounded-xl overflow-hidden border border-sky-200 hover:border-sky-500 transition-colors cursor-pointer"
+                                  title="Click to enlarge scrap picture"
+                                >
+                                  <img
+                                    src={item.photoDataUrl}
+                                    alt={`Scrap submitted by ${item.name}`}
+                                    className="w-20 h-16 object-cover"
+                                  />
+                                </button>
+                              )}
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2 text-sm">
+                                  <span className="font-bold text-slate-900">{item.name}</span>
+                                  <span aria-hidden="true" className="text-slate-300">
+                                    ·
+                                  </span>
+                                  <span className="font-mono-nums font-bold text-sky-600" dir="ltr">
+                                    {item.phone}
+                                  </span>
+                                  {item.email && (
+                                    <>
+                                      <span aria-hidden="true" className="text-slate-300">
+                                        ·
+                                      </span>
+                                      <a
+                                        href={`mailto:${item.email}`}
+                                        dir="ltr"
+                                        className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline break-all"
+                                      >
+                                        <Mail className="w-3.5 h-3.5 shrink-0" />
+                                        <span>{item.email}</span>
+                                      </a>
+                                    </>
+                                  )}
+                                  <span aria-hidden="true" className="text-slate-300">
+                                    ·
+                                  </span>
+                                  <span className="text-slate-700 font-medium">{item.district}</span>
+                                </div>
+                                <p className="text-xs text-slate-600 mt-1">
+                                  <span className="font-semibold text-slate-900">Material:</span>{' '}
+                                  {item.material}
+                                  {item.details ? ` — ${item.details}` : ''}
+                                </p>
                               </div>
-                              <p className="text-xs text-slate-300 mt-1">
-                                <span className="font-semibold text-white">Material:</span>{' '}
-                                {item.material}
-                                {item.details ? ` — ${item.details}` : ''}
-                              </p>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2">
                               <a
                                 href={`tel:${item.phone}`}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-white/10 border border-indigo-200/20 rounded-full hover:bg-white/20"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold sky-btn-dark rounded-full"
                               >
-                                <Phone className="w-3.5 h-3.5 text-amber-300" />
+                                <Phone className="w-3.5 h-3.5 text-sky-400" />
                                 <span>Call</span>
                               </a>
                               <a
                                 href={`https://wa.me/${waNum}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-950 bg-amber-400 rounded-full hover:bg-amber-300"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-full"
                               >
                                 <MessageSquare className="w-3.5 h-3.5" />
                                 <span>WhatsApp</span>
                               </a>
+                              {item.email && (
+                                <a
+                                  href={`mailto:${item.email}`}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-full"
+                                >
+                                  <Mail className="w-3.5 h-3.5" />
+                                  <span>Email</span>
+                                </a>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => handleDeleteInquiry(item.id)}
                                 aria-label="Delete inquiry"
-                                className="p-1.5 text-slate-400 hover:text-red-300 rounded-full hover:bg-red-500/20 cursor-pointer"
+                                className="p-1.5 text-slate-400 hover:text-red-600 rounded-full hover:bg-red-50 cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1005,7 +1057,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 }))
                               }
                               placeholder="Internal dispatch note (e.g. Truck sent at 4 PM, paid 450 SAR)..."
-                              className="flex-1 min-w-[220px] px-3.5 py-2 text-xs cosmic-input"
+                              className="flex-1 min-w-[220px] px-3.5 py-2 text-xs sky-input"
                             />
                             <select
                               value={item.status}
@@ -1015,22 +1067,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   e.target.value as 'new' | 'contacted' | 'completed'
                                 )
                               }
-                              className="px-3 py-2 text-xs font-semibold cosmic-input"
+                              className="px-3 py-2 text-xs font-semibold sky-input"
                             >
-                              <option value="new" className="bg-[#0B0C20] text-white">
+                              <option value="new" className="bg-white text-slate-900">
                                 Status: New
                               </option>
-                              <option value="contacted" className="bg-[#0B0C20] text-white">
+                              <option value="contacted" className="bg-white text-slate-900">
                                 Status: Contacted
                               </option>
-                              <option value="completed" className="bg-[#0B0C20] text-white">
+                              <option value="completed" className="bg-white text-slate-900">
                                 Status: Completed
                               </option>
                             </select>
                             <button
                               type="button"
                               onClick={() => handleUpdateInquiry(item, item.status)}
-                              className="px-4 py-2 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full cursor-pointer"
+                              className="px-4 py-2 text-xs font-bold sky-btn-primary rounded-full cursor-pointer"
                             >
                               Save Note
                             </button>
@@ -1041,6 +1093,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 )}
               </div>
+
+              {previewLeadPhoto && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  className="fixed inset-0 z-50 bg-[#0B1628]/80 backdrop-blur-xs flex items-center justify-center p-4"
+                  onClick={() => setPreviewLeadPhoto(null)}
+                >
+                  <div
+                    className="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-bold text-slate-900 truncate">
+                        {previewLeadPhoto.name}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewLeadPhoto(null)}
+                        aria-label="Close preview"
+                        className="p-1.5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <img
+                      src={previewLeadPhoto.src}
+                      alt={previewLeadPhoto.name}
+                      className="w-full max-h-[75vh] object-contain rounded-xl bg-slate-50"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -1048,17 +1133,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'business' && (
             <div className="space-y-6">
               {/* Brand Logo Download Kit */}
-              <div className="bubble-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-6">
+              <div className="sky-panel rounded-2xl p-6 flex flex-wrap items-center justify-between gap-6">
                 <div className="flex items-center gap-4">
-                  <BrandLogo size={64} className="shrink-0 drop-shadow-lg" />
+                  <BrandLogo size={64} className="shrink-0 drop-shadow-md" />
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+                    <p className="text-xs font-bold uppercase tracking-wider text-sky-600">
                       Official Brand Identity
                     </p>
-                    <h2 className="font-display text-xl font-bold text-white">
+                    <h2 className="font-display text-xl font-bold text-slate-900">
                       {settingsForm.brandName} Logo
                     </h2>
-                    <p className="text-xs text-slate-300 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Download your custom vector SVG or high-res PNG logo for WhatsApp Business, trucks, and Google Business Profile.
                     </p>
                   </div>
@@ -1068,7 +1153,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={downloadSvgLogo}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold sky-btn-primary rounded-full cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download SVG Logo</span>
@@ -1076,7 +1161,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={downloadPngLogo}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-violet-600/70 hover:bg-violet-500 border border-violet-300/30 rounded-full cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold sky-btn-dark rounded-full cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download PNG (512px)</span>
@@ -1087,14 +1172,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <form
                 noValidate
                 onSubmit={handleSaveSettings}
-                className="bubble-panel rounded-3xl p-6 space-y-5"
+                className="sky-panel rounded-2xl p-6 space-y-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-white">
+                    <h2 className="font-display text-xl font-bold text-slate-900">
                       24/7 Availability, Location & Business Profile
                     </h2>
-                    <p className="text-xs text-slate-300 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Changes update the Hero, Location section, Contact card, and Footer live.
                     </p>
                   </div>
@@ -1109,7 +1194,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         googleMapsUrl: DEFAULT_SITE_SETTINGS.googleMapsUrl,
                       }))
                     }
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-300/30 rounded-full cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-full cursor-pointer"
                   >
                     <MapPin className="w-3.5 h-3.5" />
                     <span>Apply GHXW+M44 Madinah</span>
@@ -1118,7 +1203,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Business Name
                     </label>
                     <input
@@ -1127,11 +1212,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, brandName: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Owner Name
                     </label>
                     <input
@@ -1140,11 +1225,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, ownerName: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Phone / WhatsApp
                     </label>
                     <input
@@ -1154,11 +1239,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, phone: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm font-mono-nums"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm font-mono-nums"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Email Address
                     </label>
                     <input
@@ -1167,11 +1252,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, email: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Availability (English)
                     </label>
                     <input
@@ -1180,11 +1265,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, availabilityEn: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Availability (Arabic)
                     </label>
                     <input
@@ -1194,11 +1279,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, availabilityAr: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Madinah Location Address (English)
                     </label>
                     <input
@@ -1207,11 +1292,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, locationAddressEn: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Madinah Location Address (Arabic)
                     </label>
                     <input
@@ -1221,13 +1306,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, locationAddressAr: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Google Maps Location Link
                   </label>
                   <input
@@ -1237,7 +1322,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onChange={(e) =>
                       setSettingsForm({ ...settingsForm, googleMapsUrl: e.target.value })
                     }
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
@@ -1245,7 +1330,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="submit"
                     disabled={savingAction === 'settings'}
-                    className="px-6 py-2.5 text-sm font-semibold text-slate-950 bg-white hover:bg-amber-100 disabled:opacity-60 rounded-full transition-colors cursor-pointer"
+                    className="px-6 py-2.5 text-sm font-bold sky-btn-primary disabled:opacity-60 rounded-full cursor-pointer"
                   >
                     {savingAction === 'settings' ? 'Saving...' : 'Save Business & Location Settings'}
                   </button>
@@ -1253,29 +1338,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </form>
 
               {/* Daily Scrap Buying Rates */}
-              <div className="bubble-panel rounded-3xl p-6 space-y-4">
+              <div className="sky-panel rounded-2xl p-6 space-y-4">
                 <div>
-                  <h2 className="font-display text-xl font-bold text-white">
+                  <h2 className="font-display text-xl font-bold text-slate-900">
                     Daily Buying Rates (SAR) for Estimator
                   </h2>
-                  <p className="text-xs text-slate-300 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     Adjust min and max SAR rates used by the public scrap payout calculator.
                   </p>
                 </div>
 
-                <div className="divide-y divide-indigo-200/15 border border-indigo-200/15 rounded-2xl overflow-hidden">
+                <div className="divide-y divide-sky-100 border border-sky-100 rounded-2xl overflow-hidden">
                   {ratesForm.map((rate, index) => (
                     <div
                       key={rate.categoryId}
-                      className="p-4 flex flex-wrap items-center justify-between gap-4 bg-[#0B0C20]/60"
+                      className="p-4 flex flex-wrap items-center justify-between gap-4 bg-sky-50/40"
                     >
                       <div className="min-w-[180px]">
-                        <p className="text-sm font-semibold text-white">{rate.labelEn}</p>
-                        <p className="text-xs text-slate-300">Per {rate.unitEn}</p>
+                        <p className="text-sm font-bold text-slate-900">{rate.labelEn}</p>
+                        <p className="text-xs text-slate-600">Per {rate.unitEn}</p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3">
-                        <label className="text-xs text-slate-300 flex items-center gap-1.5">
+                        <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                           <span>Min SAR</span>
                           <input
                             type="number"
@@ -1286,10 +1371,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               next[index] = { ...rate, minRateSar: Number(e.target.value) };
                               setRatesForm(next);
                             }}
-                            className="w-24 px-3 py-1.5 text-sm font-mono-nums cosmic-input"
+                            className="w-24 px-3 py-1.5 text-sm font-mono-nums sky-input"
                           />
                         </label>
-                        <label className="text-xs text-slate-300 flex items-center gap-1.5">
+                        <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                           <span>Max SAR</span>
                           <input
                             type="number"
@@ -1300,13 +1385,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               next[index] = { ...rate, maxRateSar: Number(e.target.value) };
                               setRatesForm(next);
                             }}
-                            className="w-24 px-3 py-1.5 text-sm font-mono-nums cosmic-input"
+                            className="w-24 px-3 py-1.5 text-sm font-mono-nums sky-input"
                           />
                         </label>
                         <button
                           type="button"
                           onClick={() => handleSaveRate(rate)}
-                          className="px-4 py-1.5 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full cursor-pointer"
+                          className="px-4 py-1.5 text-xs font-bold sky-btn-primary rounded-full cursor-pointer"
                         >
                           Save Rate
                         </button>
@@ -1320,26 +1405,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* TAB 3: EXISTING PAGES SEO EDITOR */}
           {activeTab === 'seo' && (
-            <div className="bubble-panel rounded-3xl p-6 space-y-6">
+            <div className="sky-panel rounded-2xl p-6 space-y-6">
               <div>
-                <h2 className="font-display text-xl font-bold text-white">
+                <h2 className="font-display text-xl font-bold text-slate-900">
                   Website Pages SEO Manager
                 </h2>
-                <p className="text-xs text-slate-300 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Update Google Title, Meta Description, Keywords, and OpenGraph social tags directly here anytime—no code changes needed.
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#090A1A] border border-indigo-200/15 rounded-2xl">
+              <div className="flex flex-wrap gap-1.5 p-1.5 bg-sky-50 border border-sky-200 rounded-2xl">
                 {BUILTIN_PAGE_LABELS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedSeoPage(item.id)}
-                    className={`px-3.5 py-2 text-xs font-medium rounded-xl cursor-pointer transition-colors ${
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors ${
                       selectedSeoPage === item.id
-                        ? 'bg-white text-slate-950 font-semibold'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-sky-700 hover:bg-white'
                     }`}
                   >
                     {item.label}
@@ -1350,10 +1435,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <form noValidate onSubmit={handleSaveSeo} className="space-y-4">
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
-                    <label className="font-semibold text-slate-200">
+                    <label className="font-semibold text-slate-700">
                       SEO Page Title (Ideal: 30–60 chars)
                     </label>
-                    <span className="font-mono-nums text-violet-300">
+                    <span className="font-mono-nums font-semibold text-sky-600">
                       {seoForm.title.length}/100 chars
                     </span>
                   </div>
@@ -1361,16 +1446,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="text"
                     value={seoForm.title}
                     onChange={(e) => setSeoForm({ ...seoForm, title: e.target.value })}
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
-                    <label className="font-semibold text-slate-200">
+                    <label className="font-semibold text-slate-700">
                       Meta Description (Ideal: 120–160 chars)
                     </label>
-                    <span className="font-mono-nums text-violet-300">
+                    <span className="font-mono-nums font-semibold text-sky-600">
                       {seoForm.metaDescription.length}/260 chars
                     </span>
                   </div>
@@ -1380,36 +1465,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onChange={(e) =>
                       setSeoForm({ ...seoForm, metaDescription: e.target.value })
                     }
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Focus SEO Keywords (comma-separated English & Arabic)
                   </label>
                   <input
                     type="text"
                     value={seoForm.keywords}
                     onChange={(e) => setSeoForm({ ...seoForm, keywords: e.target.value })}
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       OpenGraph Social Title
                     </label>
                     <input
                       type="text"
                       value={seoForm.ogTitle}
                       onChange={(e) => setSeoForm({ ...seoForm, ogTitle: e.target.value })}
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       OpenGraph Social Description
                     </label>
                     <input
@@ -1418,20 +1503,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(e) =>
                         setSeoForm({ ...seoForm, ogDescription: e.target.value })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                 </div>
 
                 {/* Live Google Search Snippet Preview */}
-                <div className="bg-[#090A1A]/90 border border-indigo-200/20 rounded-2xl p-4 space-y-1">
-                  <p className="text-xs text-slate-400">Google Search Result Preview</p>
-                  <p className="text-base font-medium text-sky-300">{seoForm.title}</p>
-                  <p className="text-xs text-emerald-300" dir="ltr">
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 shadow-xs">
+                  <p className="text-xs font-semibold text-slate-500">Google Search Result Preview</p>
+                  <p className="text-base font-medium text-[#1a0dab]">{seoForm.title}</p>
+                  <p className="text-xs text-[#006621]" dir="ltr">
                     https://buying-scrap-metal-in-medina-new.vercel.app/
                     {BUILTIN_PAGE_LABELS.find((b) => b.id === selectedSeoPage)?.path || ''}
                   </p>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     {seoForm.metaDescription}
                   </p>
                 </div>
@@ -1439,7 +1524,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="submit"
                   disabled={savingAction === 'seo'}
-                  className="px-6 py-2.5 text-sm font-semibold text-slate-950 bg-white hover:bg-amber-100 disabled:opacity-60 rounded-full transition-colors cursor-pointer"
+                  className="px-6 py-2.5 text-sm font-bold sky-btn-primary disabled:opacity-60 rounded-full cursor-pointer"
                 >
                   {savingAction === 'seo' ? 'Saving...' : 'Save Page SEO Settings'}
                 </button>
@@ -1453,14 +1538,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <form
                 noValidate
                 onSubmit={handleSaveCmsPage}
-                className="lg:col-span-7 bubble-panel rounded-3xl p-6 space-y-4"
+                className="lg:col-span-7 sky-panel rounded-2xl p-6 space-y-4"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-white">
+                    <h2 className="font-display text-xl font-bold text-slate-900">
                       {editingPageId ? 'Edit Existing Page / Article' : 'Create New Page or SEO Article'}
                     </h2>
-                    <p className="text-xs text-slate-300 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Service Pages show automatically in Services & at /services/slug. Articles show in Guides & at /pages/slug.
                     </p>
                   </div>
@@ -1486,7 +1571,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           authorName: settingsForm.ownerName || 'Saddam Hussain',
                         });
                       }}
-                      className="text-xs font-semibold text-amber-300 hover:underline cursor-pointer whitespace-nowrap"
+                      className="text-xs font-bold text-sky-600 hover:underline cursor-pointer whitespace-nowrap"
                     >
                       + Create New Instead
                     </button>
@@ -1495,7 +1580,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Type
                     </label>
                     <select
@@ -1506,19 +1591,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           pageType: e.target.value as 'page' | 'article',
                         })
                       }
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     >
-                      <option value="page" className="bg-[#0B0C20] text-white">
+                      <option value="page" className="bg-white text-slate-900">
                         Service Page (Shows in Services Section)
                       </option>
-                      <option value="article" className="bg-[#0B0C20] text-white">
+                      <option value="article" className="bg-white text-slate-900">
                         SEO Article / Blog Guide
                       </option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       URL Slug (lowercase & hyphens)
                     </label>
                     <input
@@ -1527,14 +1612,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       value={pageForm.slug}
                       onChange={(e) => setPageForm({ ...pageForm, slug: e.target.value })}
                       placeholder="copper-scrap-prices-madinah"
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm font-mono-nums"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm font-mono-nums"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Title (English)
                     </label>
                     <input
@@ -1542,11 +1627,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       value={pageForm.titleEn}
                       onChange={(e) => handleSlugAuto(e.target.value)}
                       placeholder="Best Scrap Copper Rates in Madinah"
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Title (Arabic - Optional)
                     </label>
                     <input
@@ -1555,13 +1640,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       value={pageForm.titleAr}
                       onChange={(e) => setPageForm({ ...pageForm, titleAr: e.target.value })}
                       placeholder="أفضل أسعار النحاس بالمدينة المنورة"
-                      className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                      className="w-full sky-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Short Summary / Excerpt (English)
                   </label>
                   <input
@@ -1569,12 +1654,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={pageForm.excerptEn}
                     onChange={(e) => setPageForm({ ...pageForm, excerptEn: e.target.value })}
                     placeholder="Quick summary shown on service cards..."
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Full Article / Page Content (English)
                   </label>
                   <textarea
@@ -1582,12 +1667,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={pageForm.contentEn}
                     onChange={(e) => setPageForm({ ...pageForm, contentEn: e.target.value })}
                     placeholder="Write your SEO-rich page details here. Use blank lines between paragraphs."
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Full Content (Arabic - Optional)
                   </label>
                   <textarea
@@ -1596,17 +1681,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={pageForm.contentAr}
                     onChange={(e) => setPageForm({ ...pageForm, contentAr: e.target.value })}
                     placeholder="اكتب محتوى المقال أو الصفحة بالعربية..."
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 {/* Cover Image Upload, Quick Picker, or Paste URL */}
-                <div className="p-4 bg-[#090A1A]/75 border border-indigo-200/20 rounded-2xl space-y-3">
-                  <label className="block text-xs font-semibold text-slate-200">
+                <div className="p-4 bg-sky-50 border border-sky-200 rounded-2xl space-y-3">
+                  <label className="block text-xs font-bold text-slate-800">
                     Page Cover Image (Upload, Quick Pick, or Paste URL)
                   </label>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full cursor-pointer">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold sky-btn-dark rounded-full cursor-pointer">
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload Photo</span>
                       <input
@@ -1623,7 +1708,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         setPageForm({ ...pageForm, coverImage: e.target.value })
                       }
                       placeholder="/assets/aistudio/... or https://..."
-                      className="flex-1 min-w-[180px] cosmic-input px-3 py-2 text-xs"
+                      className="flex-1 min-w-[180px] sky-input px-3 py-2 text-xs"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1632,7 +1717,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         key={opt.label}
                         type="button"
                         onClick={() => setPageForm({ ...pageForm, coverImage: opt.src })}
-                        className="px-2.5 py-1 text-[11px] font-medium text-violet-200 bg-violet-500/15 hover:bg-violet-500/30 border border-violet-300/25 rounded-full cursor-pointer"
+                        className="px-2.5 py-1 text-[11px] font-semibold text-sky-700 bg-white hover:bg-sky-100 border border-sky-200 rounded-full cursor-pointer"
                       >
                         {opt.label}
                       </button>
@@ -1642,20 +1727,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <img
                       src={pageForm.coverImage}
                       alt="Cover preview"
-                      className="h-28 w-44 object-cover rounded-xl border border-indigo-200/25"
+                      className="h-28 w-44 object-cover rounded-xl border border-sky-200"
                     />
                   )}
                 </div>
 
                 {/* Dedicated SEO Fields for This Page */}
-                <div className="p-4 bg-violet-500/10 border border-violet-300/25 rounded-2xl space-y-3">
-                  <p className="text-xs font-bold text-amber-300">Page SEO Optimization</p>
+                <div className="p-4 bg-sky-50/70 border border-sky-200 rounded-2xl space-y-3">
+                  <p className="text-xs font-bold text-sky-700">Page SEO Optimization</p>
                   <input
                     type="text"
                     value={pageForm.seoTitle}
                     onChange={(e) => setPageForm({ ...pageForm, seoTitle: e.target.value })}
                     placeholder="SEO Title (30–60 chars)"
-                    className="w-full cosmic-input px-3 py-2 text-xs"
+                    className="w-full sky-input px-3 py-2 text-xs"
                   />
                   <textarea
                     rows={2}
@@ -1664,7 +1749,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       setPageForm({ ...pageForm, seoDescription: e.target.value })
                     }
                     placeholder="Meta Description (120–160 chars)"
-                    className="w-full cosmic-input px-3 py-2 text-xs"
+                    className="w-full sky-input px-3 py-2 text-xs"
                   />
                   <input
                     type="text"
@@ -1673,19 +1758,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       setPageForm({ ...pageForm, seoKeywords: e.target.value })
                     }
                     placeholder="SEO Keywords (comma separated)"
-                    className="w-full cosmic-input px-3 py-2 text-xs"
+                    className="w-full sky-input px-3 py-2 text-xs"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-200 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={pageForm.published}
                       onChange={(e) =>
                         setPageForm({ ...pageForm, published: e.target.checked })
                       }
-                      className="w-4 h-4 accent-amber-400"
+                      className="w-4 h-4 accent-sky-600"
                     />
                     <span>Publish immediately on website</span>
                   </label>
@@ -1693,7 +1778,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="submit"
                     disabled={savingAction === 'page'}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-slate-950 bg-white hover:bg-amber-100 disabled:opacity-60 rounded-full transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold sky-btn-primary disabled:opacity-60 rounded-full cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>
@@ -1708,14 +1793,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </form>
 
               {/* Existing Custom Pages & Articles List */}
-              <div className="lg:col-span-5 bubble-panel rounded-3xl p-6 space-y-4">
-                <h3 className="font-display text-lg font-bold text-white">
+              <div className="lg:col-span-5 sky-panel rounded-2xl p-6 space-y-4">
+                <h3 className="font-display text-lg font-bold text-slate-900">
                   All Service Pages & Articles ({cmsPages.length})
                 </h3>
-                <p className="text-xs text-slate-300">
-                  Click <span className="text-amber-300 font-semibold">Edit</span> on any existing page to update its title, content, image, or SEO tags.
+                <p className="text-xs text-slate-600">
+                  Click <span className="text-sky-600 font-bold">Edit</span> on any existing page to update its title, content, image, or SEO tags.
                 </p>
-                <div className="divide-y divide-indigo-200/15">
+                <div className="divide-y divide-sky-100">
                   {cmsPages.map((p) => {
                     const liveHref =
                       p.pageType === 'page' ? `/services/${p.slug}` : `/pages/${p.slug}`;
@@ -1723,16 +1808,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <div key={p.id} className="py-3.5 space-y-1.5">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-white truncate">
+                            <p className="text-sm font-bold text-slate-900 truncate">
                               {p.titleEn}
                             </p>
-                            <p className="text-xs text-slate-300 truncate">
+                            <p className="text-xs text-slate-500 truncate">
                               {p.pageType === 'article' ? 'Article' : 'Service Page'} · {liveHref} ·{' '}
                               <span
                                 className={
                                   p.published
-                                    ? 'text-emerald-300 font-semibold'
-                                    : 'text-amber-300 font-semibold'
+                                    ? 'text-emerald-600 font-bold'
+                                    : 'text-amber-600 font-bold'
                                 }
                               >
                                 {p.published ? 'Published' : 'Draft'}
@@ -1743,14 +1828,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => onNavigate(liveHref)}
-                              className="px-2.5 py-1 text-xs font-medium text-white bg-white/10 hover:bg-white/20 rounded-full cursor-pointer"
+                              className="px-2.5 py-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-full cursor-pointer"
                             >
                               Open
                             </button>
                             <button
                               type="button"
                               onClick={() => handleEditExistingPage(p)}
-                              className="px-2.5 py-1 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-full cursor-pointer"
+                              className="px-2.5 py-1 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-full cursor-pointer"
                             >
                               Edit
                             </button>
@@ -1758,7 +1843,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               type="button"
                               onClick={() => handleDeleteCmsPage(p.id)}
                               aria-label="Delete page"
-                              className="p-1.5 text-slate-400 hover:text-red-300 rounded-full hover:bg-red-500/20 cursor-pointer"
+                              className="p-1.5 text-slate-400 hover:text-red-600 rounded-full hover:bg-red-50 cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1778,13 +1863,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <form
                 noValidate
                 onSubmit={handleSaveYardMedia}
-                className="lg:col-span-5 bubble-panel rounded-3xl p-6 space-y-4"
+                className="lg:col-span-5 sky-panel rounded-2xl p-6 space-y-4"
               >
-                <h2 className="font-display text-xl font-bold text-white">
+                <h2 className="font-display text-xl font-bold text-slate-900">
                   Add Photo to Public Gallery
                 </h2>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Category
                   </label>
                   <select
@@ -1795,25 +1880,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         category: e.target.value as 'ac' | 'kitchen' | 'appliances' | 'metals',
                       })
                     }
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   >
-                    <option value="metals" className="bg-[#0B0C20] text-white">
+                    <option value="metals" className="bg-white text-slate-900">
                       Copper, Aluminum & Steel
                     </option>
-                    <option value="ac" className="bg-[#0B0C20] text-white">
+                    <option value="ac" className="bg-white text-slate-900">
                       AC Units & Coils
                     </option>
-                    <option value="kitchen" className="bg-[#0B0C20] text-white">
+                    <option value="kitchen" className="bg-white text-slate-900">
                       Aluminum Kitchens
                     </option>
-                    <option value="appliances" className="bg-[#0B0C20] text-white">
+                    <option value="appliances" className="bg-white text-slate-900">
                       Stoves & Washers
                     </option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Photo Title (English)
                   </label>
                   <input
@@ -1821,12 +1906,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={mediaForm.titleEn}
                     onChange={(e) => setMediaForm({ ...mediaForm, titleEn: e.target.value })}
                     placeholder="e.g. Copper Cable Batch Pickup"
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Photo Title (Arabic)
                   </label>
                   <input
@@ -1835,15 +1920,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={mediaForm.titleAr}
                     onChange={(e) => setMediaForm({ ...mediaForm, titleAr: e.target.value })}
                     placeholder="مثال: شحنة أسلاك نحاس"
-                    className="w-full cosmic-input px-3.5 py-2.5 text-sm"
+                    className="w-full sky-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-200">
+                  <label className="block text-xs font-semibold text-slate-700">
                     Upload Image or Paste URL
                   </label>
-                  <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold sky-btn-dark rounded-full cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Choose Photo File</span>
                     <input
@@ -1858,7 +1943,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={mediaForm.imageUrl}
                     onChange={(e) => setMediaForm({ ...mediaForm, imageUrl: e.target.value })}
                     placeholder="Or paste image URL..."
-                    className="w-full cosmic-input px-3.5 py-2.5 text-xs"
+                    className="w-full sky-input px-3.5 py-2.5 text-xs"
                   />
                 </div>
 
@@ -1866,26 +1951,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <img
                     src={mediaForm.imageUrl}
                     alt="Preview"
-                    className="h-28 w-full object-cover rounded-2xl border border-indigo-200/20"
+                    className="h-28 w-full object-cover rounded-2xl border border-sky-200"
                   />
                 )}
 
                 <button
                   type="submit"
                   disabled={savingAction === 'media'}
-                  className="w-full py-2.5 text-sm font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full transition-colors cursor-pointer"
+                  className="w-full py-2.5 text-sm font-bold sky-btn-primary rounded-full cursor-pointer"
                 >
                   {savingAction === 'media' ? 'Publishing...' : 'Publish Photo to Gallery'}
                 </button>
               </form>
 
-              <div className="lg:col-span-7 bubble-panel rounded-3xl p-6 space-y-4">
-                <h3 className="font-display text-lg font-bold text-white">
+              <div className="lg:col-span-7 sky-panel rounded-2xl p-6 space-y-4">
+                <h3 className="font-display text-lg font-bold text-slate-900">
                   Admin-Added Photos ({yardMedia.length}) + Built-In Photos ({REAL_YARD_PHOTOS.length})
                 </h3>
 
                 {yardMedia.length === 0 ? (
-                  <p className="text-sm text-slate-300">
+                  <p className="text-sm text-slate-600">
                     All {REAL_YARD_PHOTOS.length} yard photos are live on the Gallery page. Use the form on the left to add extra purchase photos anytime.
                   </p>
                 ) : (
@@ -1893,19 +1978,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {yardMedia.map((m) => (
                       <div
                         key={m.id}
-                        className="bubble-card rounded-2xl overflow-hidden"
+                        className="sky-card rounded-2xl overflow-hidden"
                       >
                         <img
                           src={m.imageUrl}
                           alt={m.titleEn}
-                          className="h-32 w-full object-cover border-b border-indigo-200/15"
+                          className="h-32 w-full object-cover border-b border-sky-100"
                         />
                         <div className="p-3 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-white truncate">
+                            <p className="text-sm font-bold text-slate-900 truncate">
                               {m.titleEn}
                             </p>
-                            <p className="text-xs text-violet-300">{m.category}</p>
+                            <p className="text-xs text-sky-600 font-semibold">{m.category}</p>
                           </div>
                           <button
                             type="button"
@@ -1915,7 +2000,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               showStatus('ok', 'Photo removed.');
                             }}
                             aria-label="Delete photo"
-                            className="p-1.5 text-slate-400 hover:text-red-300 rounded-full hover:bg-red-500/20 cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-full hover:bg-red-50 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

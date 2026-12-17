@@ -361,27 +361,75 @@ export async function deleteYardMedia(mediaId: string): Promise<void> {
   }
 }
 
+export async function compressInquiryPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = 640;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context unavailable'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+        if (dataUrl.length > 220000) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.45);
+        }
+        if (dataUrl.length > 285000) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.3);
+        }
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export async function submitPickupInquiry(payload: {
   id: string;
   name: string;
   phone: string;
+  email?: string;
   district: string;
   material: string;
   details: string;
+  photoDataUrl?: string;
 }): Promise<void> {
   const safeId = payload.id.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 128);
   const path = `inquiries/${safeId}`;
+  const cleanEmail = (payload.email || '').trim().slice(0, 120);
+  const cleanPhoto = (payload.photoDataUrl || '').trim().slice(0, 290000);
+
+  const docData: Record<string, unknown> = {
+    name: payload.name.trim().slice(0, 100),
+    phone: payload.phone.trim().slice(0, 20),
+    district: payload.district.trim().slice(0, 100),
+    material: payload.material.trim().slice(0, 160),
+    details: payload.details.trim().slice(0, 1000),
+    status: 'new',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (cleanEmail) {
+    docData.email = cleanEmail;
+  }
+  if (cleanPhoto) {
+    docData.photoDataUrl = cleanPhoto;
+  }
+
   try {
-    await setDoc(doc(db, 'inquiries', safeId), {
-      name: payload.name.trim().slice(0, 100),
-      phone: payload.phone.trim().slice(0, 20),
-      district: payload.district.trim().slice(0, 100),
-      material: payload.material.trim().slice(0, 160),
-      details: payload.details.trim().slice(0, 1000),
-      status: 'new',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'inquiries', safeId), docData);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -399,9 +447,11 @@ export async function fetchInquiriesAdmin(): Promise<PickupInquiryRecord[]> {
         id: docSnap.id,
         name: d.name,
         phone: d.phone,
+        email: d.email || '',
         district: d.district,
         material: d.material,
         details: d.details || '',
+        photoDataUrl: d.photoDataUrl || '',
         status: d.status,
         adminNote: d.adminNote || '',
         createdAt: formatTimestamp(d.createdAt),

@@ -73,9 +73,11 @@ export interface PickupInquiryRecord {
   id: string;
   name: string;
   phone: string;
+  email?: string;
   district: string;
   material: string;
   details?: string;
+  photoDataUrl?: string;
   status: 'new' | 'contacted' | 'completed';
   adminNote?: string;
   createdAt?: string;

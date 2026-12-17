@@ -151,13 +151,15 @@ service cloud.firestore {
         'name', 'phone', 'district', 'material', 'status', 'createdAt', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'name', 'phone', 'district', 'material', 'details', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        'name', 'phone', 'email', 'district', 'material', 'details', 'photoDataUrl', 'status', 'adminNote', 'createdAt', 'updatedAt'
       ]) &&
       data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
       data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+      (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
       data.district is string && data.district.size() >= 2 && data.district.size() <= 100 &&
       data.material is string && data.material.size() >= 2 && data.material.size() <= 160 &&
       (!('details' in data) || (data.details is string && data.details.size() <= 1000)) &&
+      (!('photoDataUrl' in data) || (data.photoDataUrl is string && data.photoDataUrl.size() <= 300000)) &&
       data.status in ['new', 'contacted', 'completed'] &&
       (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 500)) &&
       data.createdAt is timestamp &&

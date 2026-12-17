@@ -110,7 +110,7 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
   };
 
   return (
-    <section className="py-12 lg:py-16 cosmic-canvas text-white border-b border-indigo-200/15">
+    <section className="py-12 lg:py-16 sky-canvas text-slate-900 border-b border-sky-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <a
           href="/"
@@ -118,7 +118,7 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
             e.preventDefault();
             onNavigate('/');
           }}
-          className="inline-flex items-center gap-2 text-sm font-medium text-violet-300 hover:text-amber-300 mb-6"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-sky-600 hover:text-sky-700 mb-6"
         >
           <ArrowLeft className={`w-4 h-4 ${!isEn ? 'rotate-180' : ''}`} aria-hidden="true" />
           <span>{isEn ? 'Back to Home' : 'العودة للرئيسية'}</span>
@@ -127,11 +127,11 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: 3-Step Transparent Process */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold tracking-wider text-amber-300 uppercase mb-2">
+            <p className="text-xs font-bold tracking-wider text-sky-600 uppercase mb-2">
               {isEn ? 'How It Works · 24/7' : 'كيف نعمل · ٢٤ ساعة'}
             </p>
             <h1
-              className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white mb-8"
+              className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 mb-8"
               style={{ textWrap: 'balance' }}
             >
               {isEn
@@ -139,40 +139,42 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
                 : 'أسعار السكراب في المدينة المنورة وطريقة البيع'}
             </h1>
 
-            <div className="divide-y divide-white/10 border-t border-b border-white/10">
+            <div className="divide-y divide-sky-100 border-t border-b border-sky-100">
               {steps.map((step) => (
                 <div key={step.num} className="py-6">
-                  <h2 className="font-display text-lg font-bold text-white mb-1.5">
-                    <span className="font-mono-nums text-amber-300 me-2">
+                  <h2 className="font-display text-lg font-bold text-slate-900 mb-1.5">
+                    <span className="font-mono-nums text-sky-600 me-2">
                       {step.num}
                     </span>
                     {step.title}
                   </h2>
-                  <p className="text-sm text-slate-300 leading-relaxed">{step.desc}</p>
+                  <p className="text-sm text-slate-600 leading-relaxed">{step.desc}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Right Column: Interactive Scrap Payout Estimator */}
-          <div className="lg:col-span-7 bubble-panel text-white rounded-3xl p-6 sm:p-8 shadow-xl">
-            <div className="flex items-start justify-between gap-4 pb-6 border-b border-indigo-200/15">
+          <div className="lg:col-span-7 sky-panel text-slate-900 rounded-2xl p-6 sm:p-8 shadow-lg">
+            <div className="flex items-start justify-between gap-4 pb-6 border-b border-sky-100">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-violet-300 mb-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-sky-600 mb-1">
                   {isEn ? 'Instant Payout Calculator' : 'حاسبة التقدير الفوري'}
                 </p>
-                <h2 className="font-display text-2xl font-bold text-white">
+                <h2 className="font-display text-2xl font-bold text-slate-900">
                   {isEn ? 'Estimate Your Scrap Value in SAR' : 'احسب القيمة التقديرية بالريال'}
                 </h2>
               </div>
-              <Calculator className="w-6 h-6 text-amber-300 shrink-0 mt-1" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-full bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
+                <Calculator className="w-5 h-5" aria-hidden="true" />
+              </div>
             </div>
 
             <div className="space-y-6 pt-6">
               <div>
                 <label
                   htmlFor="estimator-category"
-                  className="block text-xs font-medium text-slate-300 mb-2"
+                  className="block text-xs font-semibold text-slate-700 mb-2"
                 >
                   {isEn ? '1. Select Scrap Metal or Item Type' : '١. اختر نوع المعدن أو الجهاز'}
                 </label>
@@ -180,10 +182,10 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
                   id="estimator-category"
                   value={activeId}
                   onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="w-full cosmic-input px-4 py-3 text-sm"
+                  className="w-full sky-input px-4 py-3 text-sm"
                 >
                   {mergedOptions.map((opt) => (
-                    <option key={opt.categoryId} value={opt.categoryId} className="bg-[#0B0C20] text-white">
+                    <option key={opt.categoryId} value={opt.categoryId} className="bg-white text-slate-900">
                       {isEn ? opt.labelEn : opt.labelAr}
                     </option>
                   ))}
@@ -194,13 +196,13 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
                 <div className="flex items-center justify-between gap-4 mb-2">
                   <label
                     htmlFor="estimator-qty"
-                    className="text-xs font-medium text-slate-300"
+                    className="text-xs font-semibold text-slate-700"
                   >
                     {isEn
                       ? `2. Estimated Quantity (${activeOption.unitEn})`
                       : `٢. الكمية التقديرية (${activeOption.unitAr})`}
                   </label>
-                  <span className="font-mono-nums text-base font-bold text-amber-300">
+                  <span className="font-mono-nums text-base font-bold text-sky-600">
                     {quantity} {isEn ? activeOption.unitEn : activeOption.unitAr}
                   </span>
                 </div>
@@ -213,9 +215,9 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
                   step={activeOption.step}
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value))}
-                  className="w-full accent-amber-400 cursor-pointer"
+                  className="w-full accent-sky-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-slate-400 font-mono-nums mt-1">
+                <div className="flex justify-between text-xs text-slate-500 font-mono-nums mt-1">
                   <span>
                     {activeOption.minQty} {isEn ? activeOption.unitEn : activeOption.unitAr}
                   </span>
@@ -226,17 +228,17 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
               </div>
 
               <div>
-                <p className="text-xs font-medium text-slate-300 mb-2">
+                <p className="text-xs font-semibold text-slate-700 mb-2">
                   {isEn ? '3. Material Grade / Condition' : '٣. حالة الفرز والنظافة'}
                 </p>
-                <div className="grid grid-cols-2 gap-2 p-1 bg-[#0B0F1D] border border-white/15 rounded-xl">
+                <div className="grid grid-cols-2 gap-2 p-1 bg-sky-50 border border-sky-200 rounded-xl">
                   <button
                     type="button"
                     onClick={() => setCondition('clean')}
-                    className={`py-2.5 px-3 text-xs sm:text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                    className={`py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
                       condition === 'clean'
-                        ? 'bg-white text-slate-950 font-semibold'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {isEn ? 'Sorted / Clean' : 'مفروز ونظيف'}
@@ -244,10 +246,10 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
                   <button
                     type="button"
                     onClick={() => setCondition('mixed')}
-                    className={`py-2.5 px-3 text-xs sm:text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                    className={`py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
                       condition === 'mixed'
-                        ? 'bg-white text-slate-950 font-semibold'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {isEn ? 'Mixed / Unsorted' : 'مختلط / غير مفروز'}
@@ -255,16 +257,16 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
                 </div>
               </div>
 
-              <div className="bg-[#090A1A]/80 border border-indigo-200/20 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-sky-50 border border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs text-slate-300 mb-1">
+                  <p className="text-xs font-semibold text-sky-700 mb-1">
                     {isEn ? 'Indicative Madinah Payout Range' : 'النطاق التقديري للسعر'}
                   </p>
-                  <p className="font-mono-nums text-2xl sm:text-3xl font-bold text-white" dir="ltr">
+                  <p className="font-mono-nums text-2xl sm:text-3xl font-bold text-slate-900" dir="ltr">
                     {minTotal.toLocaleString()} – {maxTotal.toLocaleString()}{' '}
-                    <span className="text-amber-300 text-lg">SAR</span>
+                    <span className="text-sky-600 text-lg">SAR</span>
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     {isEn
                       ? 'Final payout confirmed after on-site inspection & digital weighing.'
                       : 'يُعتمد السعر النهائي بعد المعاينة والوزن الإلكتروني في الموقع.'}
@@ -274,7 +276,7 @@ export const EstimatorAndProcess: React.FC<EstimatorAndProcessProps> = ({
                 <button
                   type="button"
                   onClick={handleLockEstimate}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-slate-950 bg-white hover:bg-amber-100 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold sky-btn-primary rounded-full whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>{isEn ? 'Book With Estimate' : 'احجز بهذا التقدير'}</span>
                   <ArrowRight className={`w-4 h-4 ${!isEn ? 'rotate-180' : ''}`} aria-hidden="true" />

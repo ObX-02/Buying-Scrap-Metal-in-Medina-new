@@ -75,6 +75,7 @@ export async function testConnection(): Promise<boolean> {
   } catch (error) {
     if (
       error instanceof Error &&
+      error.name !== 'AbortError' &&
       error.message.includes('the client is offline')
     ) {
       console.error('Please check your Firebase configuration (client offline).');
@@ -83,4 +84,4 @@ export async function testConnection(): Promise<boolean> {
   }
 }
 
-testConnection();
+void testConnection().catch(() => false);

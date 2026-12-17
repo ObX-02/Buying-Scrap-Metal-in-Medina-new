@@ -21,10 +21,10 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
       <div
         role="img"
         aria-label={alt}
-        className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 text-slate-300 p-6 text-center"
+        className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-50 via-white to-sky-100 text-slate-700 p-6 text-center"
       >
-        <Package className="w-8 h-8 text-amber-500 mb-2" aria-hidden="true" />
-        <span className="text-sm font-medium text-slate-200 max-w-[20ch]">
+        <Package className="w-8 h-8 text-sky-600 mb-2" aria-hidden="true" />
+        <span className="text-sm font-medium text-slate-700 max-w-[20ch]">
           {title || alt}
         </span>
       </div>

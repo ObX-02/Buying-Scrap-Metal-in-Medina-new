@@ -16,6 +16,9 @@ export class ErrorBoundary extends React.Component<
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    if (error?.name === 'AbortError') {
+      return { hasError: false, message: '' };
+    }
     return {
       hasError: true,
       message: error?.message || 'Unexpected application error.',
@@ -25,9 +28,9 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-sky-200 rounded-2xl p-8 text-center shadow-sm">
-            <AlertTriangle className="w-10 h-10 text-amber-600 mx-auto mb-4" />
+        <div className="min-h-screen sky-canvas text-slate-900 flex items-center justify-center p-6">
+          <div className="max-w-lg w-full sky-panel rounded-3xl p-8 text-center">
+            <AlertTriangle className="w-10 h-10 text-sky-600 mx-auto mb-4" />
             <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
               Something went wrong
             </h1>
@@ -37,7 +40,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold sky-btn-primary rounded-full cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Reload Page</span>
